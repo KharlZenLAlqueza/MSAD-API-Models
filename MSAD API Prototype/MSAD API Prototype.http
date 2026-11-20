@@ -1,0 +1,6 @@
+@MSAD_API_Prototype_HostAddress = http://localhost:5232
+
+GET {{MSAD_API_Prototype_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
