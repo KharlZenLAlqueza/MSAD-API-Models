@@ -59,16 +59,23 @@ namespace MSAD_API_Prototype//All the EF Core stuff here
             var item2Id = Guid.Parse("66666666-6666-6666-6666-666666666666");
             var item3Id = Guid.Parse("77777777-7777-7777-7777-777777777777");
             var item4Id = Guid.Parse("88888888-8888-8888-8888-888888888888");
+            var yogaMatId = Guid.Parse("99999999-9999-9999-9999-999999999991");
+            var labGownId = Guid.Parse("99999999-9999-9999-9999-999999999992");
+            var labGogglesId = Guid.Parse("99999999-9999-9999-9999-999999999993");
 
             modelBuilder.Entity<User>()
                 .Property(u => u.Role)
                 .HasConversion<string>();
 
+            modelBuilder.Entity<User>()
+                .HasIndex(u => u.Email)
+                .IsUnique();
+
             modelBuilder.Entity<User>().HasData(
                 //Dummy users
-                new User { UserId = studentId, Email = "student@cit.edu", Role = UserRole.Student, PasswordHash = "password123"},
-                new User { UserId = adminId, Email = "admin@cit.edu", Role = UserRole.Admin , PasswordHash = "password123" },
-                new User { UserId = shopOwnerId, Email = "org@cit.edu", Role = UserRole.StoreOwner, PasswordHash = "password123" }
+                new User { UserId = studentId, Email = "student@cit.edu", Role = UserRole.Student, PasswordHash = "password123", IsEmailVerified = true },
+                new User { UserId = adminId, Email = "admin@cit.edu", Role = UserRole.Admin, PasswordHash = "password123", IsEmailVerified = true },
+                new User { UserId = shopOwnerId, Email = "org@cit.edu", Role = UserRole.StoreOwner, PasswordHash = "password123", IsEmailVerified = true }
             );
 
             modelBuilder.Entity<Shop>().HasData(
@@ -114,7 +121,7 @@ namespace MSAD_API_Prototype//All the EF Core stuff here
                     ListingId = item2Id,
                     SellerId = shopOwnerId,
                     ShopId = shopId,
-                    Title = "CIT-U Lanyard",
+                    Title = "CpE Department Lanyard",
                     Category = "Accessories",
                     Price = 150.00m,
                     IsRentable = false,
@@ -141,6 +148,39 @@ namespace MSAD_API_Prototype//All the EF Core stuff here
                     Price = 1200.00m,
                     IsRentable = false,
                     StockQuantity = 15
+                },
+                new Listing
+                {
+                    ListingId = yogaMatId,
+                    SellerId = studentId,
+                    ShopId = null,
+                    Title = "PE Yoga Mat (with Strap)",
+                    Category = "PE gear",
+                    Price = 50.00m,
+                    IsRentable = true,
+                    StockQuantity = 3
+                },
+                new Listing
+                {
+                    ListingId = labGownId,
+                    SellerId = studentId,
+                    ShopId = null,
+                    Title = "Chemistry Lab Gown (Medium)",
+                    Category = "Lab gear",
+                    Price = 45.00m,
+                    IsRentable = true,
+                    StockQuantity = 4
+                },
+                new Listing
+                {
+                    ListingId = labGogglesId,
+                    SellerId = studentId,
+                    ShopId = null,
+                    Title = "Safety Lab Goggles (Anti-Fog)",
+                    Category = "Lab gear",
+                    Price = 120.00m,
+                    IsRentable = false,
+                    StockQuantity = 5
                 }
 
                 );

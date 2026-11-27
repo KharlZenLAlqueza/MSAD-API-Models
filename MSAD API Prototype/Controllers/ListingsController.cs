@@ -1,5 +1,4 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace MSAD_API_Prototype.Controllers
@@ -8,7 +7,6 @@ namespace MSAD_API_Prototype.Controllers
     [ApiController]
     public class ListingsController : ControllerBase
     {
-
         private readonly AppDBContext _context;
 
         public ListingsController(AppDBContext context)
@@ -16,29 +14,80 @@ namespace MSAD_API_Prototype.Controllers
             _context = context;
         }
 
-
-        [HttpGet] //Get: api/Listings
-        public async Task<IActionResult> GetListings()
+        [HttpGet] // GET: api/Listings
+        public async Task<IActionResult> GetListings([FromQuery] bool includeOutOfStock = false)
         {
-            //listing says this table specifically and .ToListAsync triggers the qury 
-            var listings = await _context.Listings.ToListAsync();
-            return Ok(listings); // Returns 200 OK with the data
+            var query = _context.Listings
+                .Include(l => l.Seller)
+                .Include(l => l.Shop)
+                .AsQueryable();
+
+            if (!includeOutOfStock)
+            {
+                query = query.Where(l => l.StockQuantity > 0);
+            }
+
+            var listings = await query
+                .Select(l => new
+                {
+                    l.ListingId,
+                    l.SellerId,
+                    SellerEmail = l.Seller != null ? l.Seller.Email : string.Empty,
+                    l.ShopId,
+                    ShopName = l.Shop != null ? l.Shop.ShopName : null,
+                    l.Title,
+                    l.Category,
+                    l.Price,
+                    l.IsRentable,
+                    l.StockQuantity
+                })
+                .ToListAsync();
+
+            return Ok(listings);
         }
 
-        
-        [HttpPost] //Post: api/Listings
+        [HttpGet("{id:guid}")] // GET: api/Listings/{id}
+        public async Task<IActionResult> GetListingById(Guid id)
+        {
+            var listing = await _context.Listings
+                .Include(l => l.Seller)
+                .Include(l => l.Shop)
+                .Where(l => l.ListingId == id)
+                .Select(l => new
+                {
+                    l.ListingId,
+                    l.SellerId,
+                    SellerEmail = l.Seller != null ? l.Seller.Email : string.Empty,
+                    l.ShopId,
+                    ShopName = l.Shop != null ? l.Shop.ShopName : null,
+                    l.Title,
+                    l.Category,
+                    l.Price,
+                    l.IsRentable,
+                    l.StockQuantity
+                })
+                .FirstOrDefaultAsync();
+
+            if (listing == null)
+            {
+                return NotFound(new { message = "Listing not found." });
+            }
+
+            return Ok(listing);
+        }
+
+        [HttpPost] // POST: api/Listings
         public async Task<IActionResult> CreateListing(Listing listing)
         {
-            
+            if (listing.ListingId == Guid.Empty)
+            {
+                listing.ListingId = Guid.NewGuid();
+            }
+
             _context.Listings.Add(listing);
-            // save tp SQL database
             await _context.SaveChangesAsync();
 
-            // Returns 201 Created status
             return Created($"/api/Listings/{listing.ListingId}", listing);
         }
-
     }
-
-
 }

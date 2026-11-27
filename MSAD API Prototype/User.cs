@@ -33,6 +33,13 @@ namespace MSAD_API_Prototype
         [Required]
         public string PasswordHash { get; set; } = string.Empty;
 
+        public bool IsEmailVerified { get; set; } = false;
+
+        [MaxLength(128)]
+        public string? VerificationToken { get; set; }
+
+        public DateTime? VerificationTokenExpiresAt { get; set; }
+
         public Shop? Shop { get; set; }
 
 

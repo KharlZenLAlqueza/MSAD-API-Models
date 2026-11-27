@@ -93,7 +93,7 @@ namespace MSAD_API_Prototype.Migrations
                             SellerId = new Guid("33333333-3333-3333-3333-333333333333"),
                             ShopId = new Guid("44444444-4444-4444-4444-444444444444"),
                             StockQuantity = 100,
-                            Title = "CIT-U Lanyard"
+                            Title = "CpE Department Lanyard"
                         },
                         new
                         {
@@ -116,6 +116,36 @@ namespace MSAD_API_Prototype.Migrations
                             ShopId = new Guid("44444444-4444-4444-4444-444444444444"),
                             StockQuantity = 15,
                             Title = "Department Jacket"
+                        },
+                        new
+                        {
+                            ListingId = new Guid("99999999-9999-9999-9999-999999999991"),
+                            Category = "PE gear",
+                            IsRentable = true,
+                            Price = 50.00m,
+                            SellerId = new Guid("11111111-1111-1111-1111-111111111111"),
+                            StockQuantity = 3,
+                            Title = "PE Yoga Mat (with Strap)"
+                        },
+                        new
+                        {
+                            ListingId = new Guid("99999999-9999-9999-9999-999999999992"),
+                            Category = "Lab gear",
+                            IsRentable = true,
+                            Price = 45.00m,
+                            SellerId = new Guid("11111111-1111-1111-1111-111111111111"),
+                            StockQuantity = 4,
+                            Title = "Chemistry Lab Gown (Medium)"
+                        },
+                        new
+                        {
+                            ListingId = new Guid("99999999-9999-9999-9999-999999999993"),
+                            Category = "Lab gear",
+                            IsRentable = false,
+                            Price = 120.00m,
+                            SellerId = new Guid("11111111-1111-1111-1111-111111111111"),
+                            StockQuantity = 5,
+                            Title = "Safety Lab Goggles (Anti-Fog)"
                         });
                 });
 
@@ -218,6 +248,9 @@ namespace MSAD_API_Prototype.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)");
 
+                    b.Property<bool>("IsEmailVerified")
+                        .HasColumnType("bit");
+
                     b.Property<string>("PasswordHash")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -226,7 +259,17 @@ namespace MSAD_API_Prototype.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("VerificationToken")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<DateTime?>("VerificationTokenExpiresAt")
+                        .HasColumnType("datetime2");
+
                     b.HasKey("UserId");
+
+                    b.HasIndex("Email")
+                        .IsUnique();
 
                     b.ToTable("Users");
 
@@ -235,6 +278,7 @@ namespace MSAD_API_Prototype.Migrations
                         {
                             UserId = new Guid("11111111-1111-1111-1111-111111111111"),
                             Email = "student@cit.edu",
+                            IsEmailVerified = true,
                             PasswordHash = "password123",
                             Role = "Student"
                         },
@@ -242,6 +286,7 @@ namespace MSAD_API_Prototype.Migrations
                         {
                             UserId = new Guid("22222222-2222-2222-2222-222222222222"),
                             Email = "admin@cit.edu",
+                            IsEmailVerified = true,
                             PasswordHash = "password123",
                             Role = "Admin"
                         },
@@ -249,6 +294,7 @@ namespace MSAD_API_Prototype.Migrations
                         {
                             UserId = new Guid("33333333-3333-3333-3333-333333333333"),
                             Email = "org@cit.edu",
+                            IsEmailVerified = true,
                             PasswordHash = "password123",
                             Role = "StoreOwner"
                         });
