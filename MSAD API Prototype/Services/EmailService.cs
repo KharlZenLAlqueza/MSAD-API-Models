@@ -25,6 +25,7 @@ namespace MSAD_API_Prototype.Services
     public interface IEmailService
     {
         Task<EmailSendResult> SendVerificationCodeAsync(string recipientEmail, string code);
+        Task<bool> SendRoleChangeEmailAsync(string recipientEmail, string oldRole, string newRole);
     }
 
     public class SmtpEmailService : IEmailService
@@ -94,6 +95,56 @@ namespace MSAD_API_Prototype.Services
                 SentViaSmtp = true,
                 VerificationCode = code
             };
+        }
+
+        // Used by AdminController to notify a user in Outlook when their SwapSpot role is updated.
+        public async Task<bool> SendRoleChangeEmailAsync(string recipientEmail, string oldRole, string newRole)
+        {
+            var isConfigured = !string.IsNullOrWhiteSpace(_settings.SmtpHost)
+                && !string.IsNullOrWhiteSpace(_settings.SenderEmail)
+                && !string.IsNullOrWhiteSpace(_settings.Password);
+
+            if (!isConfigured)
+            {
+                _logger.LogWarning(
+                    "SMTP not configured. Role change notification for {Email}: {OldRole} -> {NewRole}",
+                    recipientEmail,
+                    oldRole,
+                    newRole);
+                return false;
+            }
+
+            var subject = "SwapSpot account role updated";
+            var plainBody =
+                $"Hi,\n\n" +
+                $"Your SwapSpot account role has been updated from {oldRole} to {newRole}.\n\n" +
+                $"Please open SwapSpot to see your new workspace.\n\n" +
+                $"— SwapSpot";
+
+            using var message = new MailMessage
+            {
+                From = new MailAddress(_settings.SenderEmail, "SwapSpot"),
+                Subject = subject,
+                Body = plainBody,
+                IsBodyHtml = false
+            };
+            message.To.Add(recipientEmail);
+
+            var username = string.IsNullOrWhiteSpace(_settings.Username)
+                ? _settings.SenderEmail
+                : _settings.Username;
+
+            using var client = new SmtpClient(_settings.SmtpHost, _settings.SmtpPort)
+            {
+                EnableSsl = _settings.EnableSsl,
+                DeliveryMethod = SmtpDeliveryMethod.Network,
+                UseDefaultCredentials = false,
+                Credentials = new NetworkCredential(username, _settings.Password)
+            };
+
+            await client.SendMailAsync(message);
+            _logger.LogInformation("Role change email sent to {Email} ({OldRole} -> {NewRole})", recipientEmail, oldRole, newRole);
+            return true;
         }
     }
 }

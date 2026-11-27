@@ -32,11 +32,19 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-// NOTE: Restricted to local React dev servers for the prototype.
-// Before deployment, replace these with the live frontend domain (e.g., https://citswapspot.com)
-// and add .AllowCredentials() once JWT cookies or SignalR hubs are wired up.
+// Read allowed frontend origins from configuration/environment variables (e.g. AllowedOrigins on Azure),
+// falling back to local React dev servers during development.
+var configuredOrigins = builder.Configuration["AllowedOrigins"]?
+    .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+    ?? Array.Empty<string>();
+
+var allowedOrigins = configuredOrigins
+    .Concat(new[] { "http://localhost:5173", "http://localhost:3000" })
+    .Distinct(StringComparer.OrdinalIgnoreCase)
+    .ToArray();
+
 app.UseCors(policy => policy
-    .WithOrigins("http://localhost:5173", "http://localhost:3000")
+    .WithOrigins(allowedOrigins)
     .AllowAnyMethod()
     .AllowAnyHeader());
 
